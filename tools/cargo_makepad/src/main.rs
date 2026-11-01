@@ -118,6 +118,9 @@ fn show_help() {
         "    apple <ios|tvos> [options] build <cargo args>        Builds the project for the simulator"
     );
     println!(
+        "    apple <ios|tvos> [options] build-device <cargo args> Builds the project for a real device, unsigned"
+    );
+    println!(
         "    apple <ios|tvos> [options] run-sim <cargo args>      Builds and runs on the aarch64 simulator"
     );
     println!(

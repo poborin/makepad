@@ -135,11 +135,19 @@ pub fn handle_apple(args: &[String]) -> Result<(), String> {
             ];
             sdk::rustup_toolchain_install(&toolchains, stable)
         }
-        "build" => {
+        // `build-device` builds for a real device and stops before signing,
+        // for a release that signs with its own profile and entitlements (an
+        // App Store build). `run-device` can't: it needs a registered device
+        // and installs onto it.
+        "build" | "build-device" => {
             let build_crate = get_build_crate_from_args(&args[1..])?;
             let default_app =
                 get_package_binary_name(build_crate).unwrap_or_else(|| build_crate.to_string());
-            let apple_target = AppleTarget::sim_target(apple_os);
+            let apple_target = if args[0] == "build-device" {
+                AppleTarget::device_target(apple_os)
+            } else {
+                AppleTarget::sim_target(apple_os)
+            };
             let result = compile::build(
                 stable,
                 &org.unwrap_or("orgname".to_string()),
@@ -154,6 +162,7 @@ pub fn handle_apple(args: &[String]) -> Result<(), String> {
                 apple_target,
                 &result.font_manifest,
             )?;
+            println!("App built: {}", result.app_dir.display());
             Ok(())
         }
         "run-device" => {
