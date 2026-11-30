@@ -928,6 +928,13 @@ pub struct TextInput {
     /// without this the cached multi-row layout survives it.
     #[rust]
     laidout_max_lines: usize,
+    /// `Cx::script_resource_generation` as of the cached layout. Part of the
+    /// cache key: on wasm a font arrives after the first draw, and a layout
+    /// made without it has no line height. An empty single-line field
+    /// centres its line by that height, so its placeholder sat low until
+    /// an edit laid the text out again.
+    #[rust]
+    laidout_resource_generation: u64,
     #[rust]
     text_area: Area,
     #[rust]
@@ -1362,9 +1369,11 @@ impl TextInput {
         } else {
             None
         };
+        let resource_generation = cx.script_resource_generation();
         if self.laidout_text.is_some()
             && self.laidout_width == max_width_in_lpxs
             && self.laidout_max_lines == self.draw_text.max_lines
+            && self.laidout_resource_generation == resource_generation
         {
             return;
         }
@@ -1382,6 +1391,7 @@ impl TextInput {
         let wrap = self.is_multiline && cx.turtle().layout().flow == Flow::right_wrap();
         self.laidout_width = max_width_in_lpxs;
         self.laidout_max_lines = self.draw_text.max_lines;
+        self.laidout_resource_generation = resource_generation;
         self.laidout_text = Some(self.draw_text.layout(
             cx,
             0.0,
