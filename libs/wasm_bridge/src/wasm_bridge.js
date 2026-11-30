@@ -881,6 +881,10 @@ export class ToWasmMsg {
 
     reserve_u32(u32_capacity) {
         let app = this.app;
+        // The message stays open between pumps, while other callers into the
+        // module (wasm-bindgen futures, say) can grow its memory: `app.u32`
+        // would then view the detached buffer, and every write here vanish.
+        app.update_array_buffer_refs();
 
         this.u32_needed_capacity += u32_capacity;
         let u64_needed_capacity = ((this.u32_needed_capacity & 1) + this.u32_needed_capacity) >> 1;
@@ -917,6 +921,7 @@ export class ToWasmMsg {
             throw new Error("double finalise")
         }
         let app = this.app;
+        app.update_array_buffer_refs();
         let ptr = this.ptr;
         let offset = this.u32_offset - this.u32_ptr;
 
