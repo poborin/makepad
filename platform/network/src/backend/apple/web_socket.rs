@@ -156,8 +156,14 @@ impl AppleWebSocket {
                             let data: ObjcId = msg_send![message, data];
                             let bytes: *const u8 = msg_send![data, bytes];
                             let length: usize = msg_send![data, length];
-                            let data_bytes: &[u8] = std::slice::from_raw_parts(bytes, length);
-                            let _ = rx_sender.send(WebSocketMessage::Binary(data_bytes.to_vec()));
+                            // An empty frame's `NSData` may have null `bytes`,
+                            // which `from_raw_parts` must never be given.
+                            let data_bytes = if bytes.is_null() || length == 0 {
+                                Vec::new()
+                            } else {
+                                std::slice::from_raw_parts(bytes, length).to_vec()
+                            };
+                            let _ = rx_sender.send(WebSocketMessage::Binary(data_bytes));
                         } else {
                             let text: ObjcId = msg_send![message, string];
                             let _ =
