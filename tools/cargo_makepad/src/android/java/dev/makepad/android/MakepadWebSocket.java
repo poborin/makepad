@@ -56,7 +56,8 @@ public class MakepadWebSocket {
             doHandshake();
         } catch (Exception e) {
             MakepadNative.onWebSocketError(e.toString(), mCallback);
-            Log.e("Makepad", "MakepadWebSocket.connect failed url=" + mUrl + " error=" + e);
+            // Never the URL: it may carry a token.
+            Log.e("Makepad", "MakepadWebSocket.connect failed id=" + mMakepadRequestId + " error=" + e);
         }
     }
 

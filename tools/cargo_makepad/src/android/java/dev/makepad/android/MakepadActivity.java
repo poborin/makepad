@@ -2646,7 +2646,7 @@ public class MakepadActivity
             reader.setDaemon(true);
             reader.start();
         } else {
-            Log.e("Makepad", "openWebSocket failed id=" + id + " url=" + url);
+            Log.e("Makepad", "openWebSocket failed id=" + id);
         }
     }
 
