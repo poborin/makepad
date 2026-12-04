@@ -510,7 +510,6 @@ impl NetworkBackend for AndroidNetworkShimBackend {
             );
         }
 
-        let _ = sink.emit(NetworkResponse::WsOpened { socket_id });
         std::thread::spawn(move || {
             while let Ok(message) = receiver.recv() {
                 let event = match message {

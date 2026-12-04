@@ -2639,6 +2639,9 @@ public class MakepadActivity
         webSocket.connect();
 
         if (webSocket.isConnected()) {
+            // Open only now, as the server has upgraded the socket, and
+            // before its reader can hand on a frame.
+            MakepadNative.onWebSocketOpened(callback);
             // A thread per socket: a reader blocks until its socket closes,
             // so readers sharing one thread left every socket but the first
             // unread.
@@ -2646,6 +2649,8 @@ public class MakepadActivity
             reader.setDaemon(true);
             reader.start();
         } else {
+            mActiveWebsockets.remove(id);
+            webSocket.closeSocketAndClearCallback();
             Log.e("Makepad", "openWebSocket failed id=" + id);
         }
     }

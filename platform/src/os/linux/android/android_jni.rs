@@ -1156,6 +1156,21 @@ extern "C" fn Java_dev_makepad_android_MakepadNative_onHttpRequestError(
     });
 }
 
+/// Called on the thread opening the socket, once the server has upgraded it
+/// and before its reader starts, so the open comes before any frame.
+#[no_mangle]
+extern "C" fn Java_dev_makepad_android_MakepadNative_onWebSocketOpened(
+    _env: *mut jni_sys::JNIEnv,
+    _: jni_sys::jobject,
+    callback: jni_sys::jlong,
+) {
+    if callback == 0 {
+        return;
+    }
+    let sender = unsafe { &*(callback as *const Box<(u64, Sender<WebSocketMessage>)>) };
+    let _ = sender.1.send(WebSocketMessage::Opened);
+}
+
 #[no_mangle]
 extern "C" fn Java_dev_makepad_android_MakepadNative_onWebSocketMessage(
     env: *mut jni_sys::JNIEnv,
